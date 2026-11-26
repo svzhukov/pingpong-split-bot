@@ -231,7 +231,8 @@ instead of anyone typing a table:
   them until 2 seconds pass with nothing new, then reads them together. The
   session opens in that private chat with its settings; copy it to the group with
   📋 Копировать сессию if wanted. Forwards carry each sender's @username unless
-  they hide their account, so players come in tagged. A comment typed with the
+  they hide their account, so players come in tagged; a player the model names
+  by a sender's @username without the `@` gets it back in `chat_ai.py`. A comment typed with the
   forward (`Gp отдал свои 5 Илье`) arrives as an ordinary message of its own, so
   in a private chat any typed message waits 1.5 seconds: if forwards follow, or
   are already being gathered, it goes to the model with them as context, capped

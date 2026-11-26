@@ -19,6 +19,8 @@ TIMEOUT = 60.0
 # "Миша, [17 Nov 2026 at 22:49:50]:", "Миша, [20 ноя. 2026 в 21:24]" — a name,
 # then brackets holding a clock time
 HEADER_RE = re.compile(r"^\s*[^\n\[\]]{1,80}, \[[^\]\n]*\d{1,2}:\d{2}[^\]\n]*\]:?\s*$", re.M)
+# "@misha, [20 Nov 2026 at 17:24:40 UTC]:" — a forwarded sender with a username
+HANDLE_HEADER_RE = re.compile(r"^\s*(@\w{1,32}), \[", re.M)
 
 log = logging.getLogger("pingpong")
 
@@ -95,4 +97,15 @@ async def read_chat(chat: str) -> dict:
     text: Optional[str] = next((block.text for block in response.content if block.type == "text"), None)
     if text is None:
         raise ChatUnreadable("no text")
-    return json.loads(text)
+    return restore_handles(chat, json.loads(text))
+
+
+def restore_handles(chat: str, data: dict) -> dict:
+    """The model sometimes names a sender by their header's @username without
+    the @; such a player gets the header's @username back, so they stay tagged."""
+    handles = {handle.casefold(): handle for handle in HANDLE_HEADER_RE.findall(chat or "")}
+    for player in data.get("players") or []:
+        handle = handles.get("@" + (player.get("name") or "").strip().casefold())
+        if handle:
+            player["name"] = handle
+    return data
