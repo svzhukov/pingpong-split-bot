@@ -330,8 +330,11 @@ Those steps, and the ±1 next to the hourly price in Settings, are for ₾, ₼,
 and €; in ₽, ₴ and ₺ they are ten times larger (±10 / ±50 / ±200, price ±10),
 in ֏ a hundred times (`STEP_SCALE` in `model.py`).
 Like 🕐 Время's 5, 15 and 60 мин rows (start on the left, end on the right),
-they sit between the ✏ buttons and Очистить, which on both screens is a row of
-its own, the last one above ‹ Назад.
+they sit between the ✏ buttons and Очистить, the last row above ‹ Назад.
+On 🕐 Время, once the player has paid something, 💰 По взносу sits left of
+Очистить: for cash with no known time, it keeps the window's start and moves its
+end, in 5-minute steps, to where their share comes closest to what they paid
+(`fit_end` in `model.py`, the same fit as a chat guest's below).
 
 A player with no time yet counts toward nothing — they stay out of the split
 and the ИТОГО block until their time is in.

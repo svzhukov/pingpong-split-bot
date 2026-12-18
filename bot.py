@@ -20,7 +20,7 @@ import chat_ai
 from i18n import LANGUAGES, t
 from model import (BLANK, CURRENCY_RE, DAY, DEFAULT_LENGTH, NAME_LIMIT, SYMBOL_BY_CODE, Player,
                    Session, clamp_span,
-                   compute, extract_span, fit_span, fmt_money, fmt_span, parse_paid, parse_roster,
+                   compute, extract_span, fit_end, fit_span, fmt_money, fmt_span, parse_paid, parse_roster,
                    parse_amount_note, parse_table, sheet_export_url,
                    COPIED_FIELDS, ROUNDING_STEPS, copy_code, new_id, parse_date, parse_entry, parse_time, shift_date,
                    today, transfer_minimum)
@@ -807,6 +807,11 @@ def tap_span(s: Session, parts):
     elif action == "clear":
         player.spans = []
         s.screen, s.focus = "player", {"player": player_id}
+
+    elif action == "fit":
+        index = int(parts[3])
+        if fit_end(s, player, index):
+            s.focus = {"player": player_id, "span": player.reorder(index)}
 
     elif action == "del" and len(player.spans) > 1:
         del player.spans[int(parts[3])]

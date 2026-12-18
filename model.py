@@ -925,16 +925,39 @@ def fit_span(session: Session, player: Player) -> bool:
         return False
 
     start, end = min(p.frm for p in others), max(p.to for p in others)
+    best = closest_fit(session, player, [[[end - minutes, end]] for minutes in
+                                         list(range(FIT_STEP, end - start, FIT_STEP)) + [end - start]])
+    player.spans = []
+    player.add_span(*best[0])
+    return True
+
+
+def fit_end(session: Session, player: Player, index: int) -> bool:
+    """Someone who paid but whose time nobody knows: keep the window's start
+    and move its end, in 5-minute steps, to where their share comes closest to
+    what they paid — the shortest on a tie, the longest window at most."""
+    span = player.span(index)
+    if not span or session.paid_by(player.id) <= 0:
+        return False
+
+    frm = span[0]
+    layouts = [player.spans[:index] + [[frm, frm + minutes]] + player.spans[index + 1:]
+               for minutes in range(FIT_STEP, MAX_SPAN + 1, FIT_STEP)]
+    player.spans = closest_fit(session, player, layouts)
+    return True
+
+
+def closest_fit(session: Session, player: Player, layouts: List[List[List[int]]]) -> List[List[int]]:
+    """The first of the player's candidate windows whose share comes closest
+    to what they paid. Leaves the player on the last candidate tried."""
+    paid = session.paid_by(player.id)
     best = None
-    for minutes in list(range(FIT_STEP, end - start, FIT_STEP)) + [end - start]:
-        player.spans = [[end - minutes, end]]
+    for spans in layouts:
+        player.spans = spans
         owed = next(row.owed for row in compute(session).rows if row.id == player.id)
         if best is None or abs(owed - paid) < best[0] - 0.005:
-            best = (abs(owed - paid), minutes)
-
-    player.spans = []
-    player.add_span(end - best[1], end)
-    return True
+            best = (abs(owed - paid), spans)
+    return best[1]
 
 
 # every ordering of payers × receivers is tried on a slow one-core VM; past this
