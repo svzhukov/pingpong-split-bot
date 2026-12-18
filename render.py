@@ -448,10 +448,11 @@ def transfer_line(s: Session, x) -> str:
 def solo_balance(s: Session, row: Row) -> str:
     """A player settling separately is out of the transfers, so their own
     over- or underpayment is the one number the summary never shows them."""
-    if row.balance > 0.005:
-        return t(s.lang, "txt_solo_over", money=bold(money(s, row.balance)))
-    if row.balance < -0.005:
-        return t(s.lang, "txt_solo_under", money=bold(money(s, -row.balance)))
+    shown = round(row.balance, 1)
+    if shown > 0:
+        return t(s.lang, "txt_solo_over", money=bold(money(s, shown)))
+    if shown < 0:
+        return t(s.lang, "txt_solo_under", money=bold(money(s, -shown)))
     return t(s.lang, "txt_solo_even")
 
 
