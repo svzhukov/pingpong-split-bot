@@ -446,10 +446,20 @@ def transfer_line(s: Session, x) -> str:
     return " + ".join(parts)
 
 
+SOLO_NOISE_STEPS = 1
+
+
+def solo_shown(s: Session, row: Row) -> float:
+    """A separate settler's over- or underpayment as the note tells it: under
+    one money step (1 ₾, 10 ₽) it's change nobody chases, so it reads square."""
+    shown = round(row.balance, 1)
+    return shown if abs(shown) >= money_step(s.currency, SOLO_NOISE_STEPS) else 0.0
+
+
 def solo_balance(s: Session, row: Row) -> str:
     """A player settling separately is out of the transfers, so their own
     over- or underpayment is the one number the summary never shows them."""
-    shown = round(row.balance, 1)
+    shown = solo_shown(s, row)
     if shown > 0:
         return t(s.lang, "txt_solo_over", money=bold(money(s, shown)))
     if shown < 0:
@@ -599,9 +609,11 @@ def summary(s: Session) -> str:
 
     solo = [row for row in r.rows if row.excluded]
     if solo:
-        sections.append(t(s.lang, "txt_solo_note",
-                          names=", ".join("{} ({})".format(e(tag(x)), solo_balance(s, x))
-                                          for x in solo)))
+        note = t(s.lang, "txt_solo_note",
+                 names=", ".join("{} ({})".format(e(tag(x)), solo_balance(s, x)) for x in solo))
+        if any(solo_shown(s, x) for x in solo):
+            note += " " + t(s.lang, "txt_solo_spread")
+        sections.append(note)
 
     return "\n\n".join(sections)
 

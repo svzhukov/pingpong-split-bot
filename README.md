@@ -350,6 +350,11 @@ across everyone else. While anyone has it on, the main screen says so above the
 tables — `Не участвуют в переводах: @misha` — under the list of who still has
 something to fill in.
 
+The settled message names them under the transfers with their over- or
+underpayment — `@misha (переплата 4 ₾) — вне переводов. Разница разошлась
+поровну между остальными.` Anything under 1 ₾ (10 ₽, 100 ֏) reads `в расчёте`,
+and when everyone there is `в расчёте` the second sentence goes.
+
 ## Closing without settling
 
 ⚙️ Настройки → 🗑 Закрыть сессию (the last row, above ‹ Назад, right of ⬇️ Панель вниз) asks once — it
