@@ -456,6 +456,11 @@ def solo_shown(s: Session, row: Row) -> float:
     return shown if abs(shown) >= money_step(s.currency, SOLO_NOISE_STEPS) else 0.0
 
 
+def solo_name(s: Session, row: Row) -> str:
+    balance = solo_balance(s, row)
+    return "{} ({})".format(e(tag(row)), balance) if balance else e(tag(row))
+
+
 def solo_balance(s: Session, row: Row) -> str:
     """A player settling separately is out of the transfers, so their own
     over- or underpayment is the one number the summary never shows them."""
@@ -464,7 +469,7 @@ def solo_balance(s: Session, row: Row) -> str:
         return t(s.lang, "txt_solo_over", money=bold(money(s, shown)))
     if shown < 0:
         return t(s.lang, "txt_solo_under", money=bold(money(s, -shown)))
-    return t(s.lang, "txt_solo_even")
+    return ""
 
 
 def screen_debt(s: Session, r: Result):
@@ -610,7 +615,7 @@ def summary(s: Session) -> str:
     solo = [row for row in r.rows if row.excluded]
     if solo:
         note = t(s.lang, "txt_solo_note",
-                 names=", ".join("{} ({})".format(e(tag(x)), solo_balance(s, x)) for x in solo))
+                 names=", ".join(solo_name(s, x) for x in solo))
         if any(solo_shown(s, x) for x in solo):
             note += " " + t(s.lang, "txt_solo_spread")
         sections.append(note)

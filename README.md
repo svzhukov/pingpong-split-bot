@@ -352,8 +352,8 @@ something to fill in.
 
 The settled message names them under the transfers with their over- or
 underpayment — `@misha (переплата 4 ₾) — вне переводов. Разница разошлась
-поровну между остальными.` Anything under 1 ₾ (10 ₽, 100 ֏) reads `в расчёте`,
-and when everyone there is `в расчёте` the second sentence goes.
+поровну между остальными.` Anything under 1 ₾ (10 ₽, 100 ֏) counts as even and
+shows the name alone, and when everyone there is even the second sentence goes.
 
 ## Closing without settling
 

@@ -118,7 +118,6 @@ STRINGS = {
                         "en": "The difference is spread evenly across the rest."},
     "txt_solo_over": {"ru": "переплата {money}", "en": "overpaid {money}"},
     "txt_solo_under": {"ru": "недоплата {money}", "en": "underpaid {money}"},
-    "txt_solo_even": {"ru": "в расчёте", "en": "square"},
     "lbl_date": {"ru": "Дата сессии", "en": "Session date"},
     "btn_day_back": {"ru": "−1 день", "en": "−1 day"},
     "btn_day_forward": {"ru": "＋1 день", "en": "＋1 day"},
