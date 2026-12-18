@@ -333,8 +333,8 @@ Like 🕐 Время's 5, 15 and 60 мин rows (start on the left, end on the r
 they sit between the ✏ buttons and Очистить, the last row above ‹ Назад.
 On 🕐 Время, once the player has paid something, 💰 По взносу sits left of
 Очистить: for cash with no known time, it keeps the window's start and moves its
-end, in 5-minute steps, to where their share comes closest to what they paid
-(`fit_end` in `model.py`, the same fit as a chat guest's below).
+end, minute by minute, to where their share comes closest to what they paid
+(`fit_end` in `model.py`; a chat guest's fit below keeps 5-minute steps).
 
 A player with no time yet counts toward nothing — they stay out of the split
 and the ИТОГО block until their time is in.

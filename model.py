@@ -912,6 +912,8 @@ def compute(session: Session) -> Result:
 
 
 FIT_STEP = 5
+# 💰 По взносу fits to the minute, so the share lands within cents of what was paid
+FIT_END_STEP = 1
 
 
 def fit_span(session: Session, player: Player) -> bool:
@@ -934,7 +936,7 @@ def fit_span(session: Session, player: Player) -> bool:
 
 def fit_end(session: Session, player: Player, index: int) -> bool:
     """Someone who paid but whose time nobody knows: keep the window's start
-    and move its end, in 5-minute steps, to where their share comes closest to
+    and move its end, minute by minute, to where their share comes closest to
     what they paid — the shortest on a tie, the longest window at most."""
     span = player.span(index)
     if not span or session.paid_by(player.id) <= 0:
@@ -942,7 +944,7 @@ def fit_end(session: Session, player: Player, index: int) -> bool:
 
     frm = span[0]
     layouts = [player.spans[:index] + [[frm, frm + minutes]] + player.spans[index + 1:]
-               for minutes in range(FIT_STEP, MAX_SPAN + 1, FIT_STEP)]
+               for minutes in range(FIT_END_STEP, MAX_SPAN + 1, FIT_END_STEP)]
     player.spans = closest_fit(session, player, layouts)
     return True
 
