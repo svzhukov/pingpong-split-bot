@@ -141,10 +141,11 @@ def breakdown(s: Session, r: Result) -> str:
 
 
 def sign_money(s: Session, amount: float) -> str:
-    if amount > 0.005:
-        return "+" + money(s, amount)
-    if amount < -0.005:
-        return "−" + money(s, -amount)
+    shown = round(amount, 1)
+    if shown > 0:
+        return "+" + money(s, shown)
+    if shown < 0:
+        return "−" + money(s, -shown)
     return money(s, 0)
 
 
@@ -437,7 +438,7 @@ def transfer_line(s: Session, x) -> str:
     if not linked:
         return bold(money(s, x.amount))
 
-    parts = [bold(money(s, base))] if base > 0.005 else []
+    parts = [bold(money(s, base))] if round(base, 1) > 0 else []
     for d in linked:
         parts.append("{} ({})".format(bold(money(s, d.amount)),
                                       e(d.note) if d.note else t(s.lang, "txt_debt_generic")))
