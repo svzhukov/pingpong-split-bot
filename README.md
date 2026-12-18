@@ -441,6 +441,10 @@ payers split the same pair of receivers instead, and every balance stays as it
 was. A payer owing less than twice the minimum can't be split that way, so a
 small crumb can still remain when debts are that close to it.
 
+A past debt is shown once in the settled message: inside the transfer it rides
+on (`20 ₾ + 10 ₾ (долг)`) when one goes between the same two people and covers
+it, and under 💸 ДОЛГИ above the transfers only when none does.
+
 A Telegram outage can poison the HTTP pool and leave polling hung forever
 without the process exiting. A watchdog probes the same connection every
 minute and exits after three failures; `run.sh` brings it back.

@@ -160,12 +160,13 @@ def subtotal_block(s: Session, r: Result) -> str:
                            wrap(s, e(columns_table(headers, body))))
 
 
-def debts_block(s: Session, r: Result) -> str:
-    if not s.debts:
+def debts_block(s: Session, r: Result, shown=frozenset()) -> str:
+    debts = [d for d in s.debts if d.id not in shown]
+    if not debts:
         return ""
     by_id = {row.id: tag(row) for row in r.rows}
     lines = []
-    for d in s.debts:
+    for d in debts:
         line = "{} → {} — {}".format(e(by_id.get(d.debtor, "?")), e(by_id.get(d.creditor, "?")),
                                      bold(money(s, d.amount)))
         if d.note:
@@ -417,11 +418,20 @@ def screen_pay(s: Session, r: Result):
     return player_title(s, p), player_body(s, label, hint), keyboard
 
 
-def transfer_line(s: Session, x) -> str:
+def linked_debts(s: Session, x) -> list:
+    """The debts a transfer line names on its own; a debt larger than the
+    transfer it would ride on isn't shown there, so ДОЛГИ still lists it."""
     linked = [d for d in s.debts if d.debtor == x.frm.id and d.creditor == x.to.id]
+    if x.amount - sum(d.amount for d in linked) < -0.005:
+        return []
+    return linked
+
+
+def transfer_line(s: Session, x) -> str:
+    linked = linked_debts(s, x)
     base = x.amount - sum(d.amount for d in linked)
 
-    if not linked or base < -0.005:
+    if not linked:
         return bold(money(s, x.amount))
 
     parts = [bold(money(s, base))] if base > 0.005 else []
@@ -578,7 +588,8 @@ def summary(s: Session) -> str:
     else:
         moves = t(s.lang, "txt_all_square")
 
-    sections = [x for x in [debts_block(s, r)] if x]
+    shown = {d.id for x in transfers for d in linked_debts(s, x)}
+    sections = [x for x in [debts_block(s, r, shown)] if x]
     sections += ["{}\n{}".format(bold(t(s.lang, "lbl_settle")), moves)]
 
     solo = [row for row in r.rows if row.excluded]
